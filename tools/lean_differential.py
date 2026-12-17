@@ -61,11 +61,17 @@ NUMERIC = {
     "radius": "GraphCalc.radius {G}",
 }
 
-# Invariants that can be undefined: `minCard` has no witness on some graphs.
-# graphcalc returns None there; Lean must report no witness rather than 0.
+# Invariants that can be undefined, each with its Lean definedness guard.
+# graphcalc returns None or raises there (the battery records NaN either way);
+# the guard must be false exactly there and true everywhere else, or Lean reads
+# a fallback value (0 or n) where the conjecture makes no claim.
 PARTIAL = {
     "connected_zero_forcing_number": "HasConnectedZeroForcingNumber",
     "total_zero_forcing_number":     "HasTotalZeroForcingNumber",
+    "total_domination_number":       "HasTotalDominationNumber",
+    "edge_cover_number":             "HasEdgeCover",
+    "sub_total_domination_number":   "HasSubTotalDominationNumber",
+    "radius":                        "HasRadius",
 }
 
 BOOLEAN = {
@@ -148,6 +154,13 @@ def render(graphs, rows, limit=None):
                        f":= by decide\n")
             checks.append((line, gid, col, int(value)))
             line += 1
+            # The other direction: where graphcalc has a value, the guard must
+            # hold, or the conjecture silently loses this graph.
+            pred = PARTIAL.get(col)
+            if pred is not None:
+                out.append(f"example : GraphCalc.{pred} {name} := by decide\n")
+                checks.append((line, gid, f"{col}:defined", True))
+                line += 1
         for col, template in BOOLEAN.items():
             value = row.get(col)
             if value is None or (isinstance(value, float) and value != value):
