@@ -10,6 +10,6 @@ guard only where the two layers differ off the domain.
 
 namespace GraphCalc
 
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type*} [Fintype V]
 
 end GraphCalc
