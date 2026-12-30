@@ -12,4 +12,15 @@ namespace GraphCalc
 
 variable {V : Type*} [Fintype V]
 
+/-- The two closures iterate the same step; only the `Decidable` instances inside differ. -/
+theorem forcingClosure_eq [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (S : Finset V) :
+    GraphCalc.forcingClosure G S = SimpleGraph.forcingClosure G S := by
+  have hstep : GraphCalc.forcingStep G = SimpleGraph.forcingStep G := by
+    funext T
+    ext w
+    simp only [GraphCalc.forcingStep, SimpleGraph.forcingStep, Finset.mem_union,
+      Finset.mem_filter]
+  rw [GraphCalc.forcingClosure, SimpleGraph.forcingClosure, hstep]
+
 end GraphCalc

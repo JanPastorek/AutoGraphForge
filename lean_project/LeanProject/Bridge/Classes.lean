@@ -100,4 +100,20 @@ theorem isRegularClass_iff (G : SimpleGraph V) [DecidableRel G.Adj] :
     have h2 : G.degree v = d := hd v
     exact h1.trans h2.symm
 
+theorem isTriangleFreeClass_iff (G : SimpleGraph V) [DecidableRel G.Adj] :
+    GraphCalc.IsTriangleFreeClass G ↔ SimpleGraph.IsTriangleFreeClass G := by
+  constructor
+  · intro h s hs
+    exact h s (by simp) (fun u hu w hw huw ↦ hs.isClique hu hw huw) hs.card_eq
+  · intro h s _ hs hc
+    exact h s ⟨fun u hu w hw huw ↦ hs u hu w hw huw, hc⟩
+
+theorem isK4FreeClass_iff (G : SimpleGraph V) [DecidableRel G.Adj] :
+    GraphCalc.IsK4FreeClass G ↔ SimpleGraph.IsK4FreeClass G := by
+  constructor
+  · intro h s hs
+    exact h s (by simp) (fun u hu w hw huw ↦ hs.isClique hu hw huw) hs.card_eq
+  · intro h s _ hs hc
+    exact h s ⟨fun u hu w hw huw ↦ hs u hu w hw huw, hc⟩
+
 end GraphCalc
